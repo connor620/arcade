@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Breakout</title><style>*{margin:0;padding:0;box-sizing:border-box}body{background:#0f0f13;display:flex;align-items:center;justify-content:center;height:100vh;overflow:hidden}</style></head><body><canvas id="c"></canvas><script>
+const c=document.getElementById("c"),ctx=c.getContext("2d");
+c.width=Math.min(window.innerWidth,680);c.height=Math.min(window.innerHeight,520);
+const W=c.width,H=c.height,PW=100,PH=11,ROWS=6,COLS=10,BH=13,BPAD=5;
+const BW=(W-BPAD*(COLS+1))/COLS;
+const COLORS=["#7c6af7","#a855f7","#6366f1","#8b5cf6","#9333ea","#c026d3"];
+let bricks,ball,px,vx,vy,score,lives,alive,raf,last=0,ks={};
+function init(){bricks=[];for(let r=0;r<ROWS;r++)for(let col=0;col<COLS;col++)bricks.push({x:BPAD+col*(BW+BPAD),y:50+r*(BH+BPAD),on:true,col:COLORS[r]});ball={x:W/2,y:H-80};px=W/2-PW/2;vx=(Math.random()>.5?3.5:-3.5);vy=-6;score=0;lives=3;alive=true;}
+function draw(){ctx.fillStyle="#0f0f13";ctx.fillRect(0,0,W,H);bricks.filter(b=>b.on).forEach(b=>{ctx.fillStyle=b.col;ctx.shadowColor=b.col;ctx.shadowBlur=6;ctx.beginPath();ctx.roundRect(b.x,b.y,BW,BH,3);ctx.fill();ctx.shadowBlur=0;});ctx.fillStyle="#7c6af7";ctx.shadowColor="#7c6af7";ctx.shadowBlur=8;ctx.beginPath();ctx.roundRect(px,H-26,PW,PH,6);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle="#fff";ctx.shadowColor="#f0f0f8";ctx.shadowBlur=8;ctx.beginPath();ctx.arc(ball.x,ball.y,8,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle="#6b6b88";ctx.font="13px monospace";ctx.fillText("Score: "+score+"  Lives: "+"♥".repeat(lives),8,24);}
+window.addEventListener("keydown",e=>{ks[e.key]=true;});window.addEventListener("keyup",e=>{ks[e.key]=false;});
+c.addEventListener("mousemove",e=>{const r=c.getBoundingClientRect();px=Math.min(W-PW,Math.max(0,(e.clientX-r.left)*(W/r.width)-PW/2));});
+c.addEventListener("touchmove",e=>{e.preventDefault();const r=c.getBoundingClientRect();px=Math.min(W-PW,Math.max(0,(e.touches[0].clientX-r.left)*(W/r.width)-PW/2));},{passive:false});
+function end(msg){alive=false;ctx.fillStyle="rgba(15,15,19,.9)";ctx.fillRect(0,0,W,H);ctx.fillStyle="#f0f0f8";ctx.font="bold 26px sans-serif";ctx.textAlign="center";ctx.fillText(msg+" — "+score+" pts",W/2,H/2-10);ctx.font="14px sans-serif";ctx.fillStyle="#6b6b88";ctx.fillText("Click to restart",W/2,H/2+22);ctx.textAlign="left";}
+function loop(ts){if(!alive)return;raf=requestAnimationFrame(loop);if(ts-last<16)return;last=ts;if(ks["ArrowLeft"])px=Math.max(0,px-8);if(ks["ArrowRight"])px=Math.min(W-PW,px+8);ball.x+=vx;ball.y+=vy;if(ball.x<8||ball.x>W-8)vx=-vx;if(ball.y<8)vy=-vy;if(ball.y>H+10){lives--;if(lives<=0){end("Game Over");return;}ball={x:W/2,y:H-80};vx=(Math.random()>.5?3.5:-3.5);vy=-6;}if(ball.y>H-40&&ball.y<H-14&&ball.x>px&&ball.x<px+PW){vy=-Math.abs(vy);vx=((ball.x-(px+PW/2))/(PW/2))*5;}bricks.forEach(b=>{if(!b.on)return;if(ball.x>b.x&&ball.x<b.x+BW&&ball.y>b.y&&ball.y<b.y+BH){b.on=false;vy=-vy;score+=10;}});if(bricks.every(b=>!b.on)){end("You Win!");return;}draw();}
+c.addEventListener("click",()=>{if(!alive){init();raf=requestAnimationFrame(loop);}});
+init();raf=requestAnimationFrame(loop);
+</script></body></html>

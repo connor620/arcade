@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arcade — Unblocked Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── RESET & ROOT ───────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f0f13;
+  --surface:#1a1a22;
+  --surface2:#22222e;
+  --border:#2a2a38;
+  --text:#f0f0f8;
+  --muted:#6b6b88;
+  --accent:#7c6af7;
+  --accent2:#a855f7;
+  --hot:#f97316;
+  --green:#22c55e;
+  --radius:10px;
+  --shadow:0 4px 24px rgba(0,0,0,.4);
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ── HEADER ─────────────────────────────────────────── */
+header{
+  position:sticky;top:0;z-index:200;
+  background:rgba(15,15,19,.92);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  padding:0 1.25rem;
+  height:58px;
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+}
+.logo{
+  font-size:1.15rem;font-weight:800;letter-spacing:-.03em;
+  background:linear-gradient(135deg,#7c6af7,#a855f7);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;white-space:nowrap;flex-shrink:0;
+}
+.nav-filters{display:flex;gap:.3rem;align-items:center;flex-wrap:wrap;overflow:hidden;flex:1}
+.filter-btn{
+  font-family:'Inter',sans-serif;font-size:.7rem;font-weight:600;
+  padding:4px 11px;border-radius:99px;
+  border:1px solid var(--border);background:transparent;
+  color:var(--muted);cursor:pointer;transition:all .15s;
+  white-space:nowrap;letter-spacing:.01em;
+}
+.filter-btn:hover{border-color:var(--accent);color:var(--text)}
+.filter-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.search-wrap{position:relative;flex-shrink:0}
+.search-input{
+  font-family:'DM Mono',monospace;font-size:.72rem;
+  padding:6px 12px 6px 32px;border-radius:99px;
+  border:1px solid var(--border);background:var(--surface);
+  color:var(--text);outline:none;width:170px;transition:all .15s;
+}
+.search-input::placeholder{color:var(--muted)}
+.search-input:focus{border-color:var(--accent);background:var(--surface2);width:200px}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.75rem;pointer-events:none}
+
+/* ── AD: TOP LEADERBOARD ────────────────────────────── */
+#ad-top{
+  display:flex;justify-content:center;align-items:center;
+  padding:8px 0;background:var(--surface);
+  border-bottom:1px solid var(--border);
+}
+#ad-top-inner{
+  width:728px;max-width:calc(100% - 2rem);height:90px;
+  background:var(--surface2);border:1px dashed var(--border);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--muted);font-family:'DM Mono',monospace;font-size:.68rem;letter-spacing:.04em;
+}
+
+/* ── PAGE LAYOUT ────────────────────────────────────── */
+.page-body{
+  max-width:1280px;margin:0 auto;padding:0 1.25rem;
+  display:grid;grid-template-columns:1fr 300px;gap:1.5rem;align-items:start;
+}
+
+/* ── HERO ───────────────────────────────────────────── */
+.hero{padding:2rem 0 1.25rem}
+.hero h1{font-size:clamp(1.6rem,3vw,2.4rem);font-weight:800;letter-spacing:-.04em;line-height:1.1;margin-bottom:.4rem}
+.hero h1 .grad{background:linear-gradient(90deg,#7c6af7,#a855f7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{font-size:.8rem;color:var(--muted);font-family:'DM Mono',monospace}
+.count-badge{display:inline-block;font-family:'DM Mono',monospace;font-size:.62rem;padding:2px 9px;background:var(--accent);color:#fff;border-radius:99px;margin-left:8px;vertical-align:middle;position:relative;top:-2px}
+
+/* ── GAME GRID ──────────────────────────────────────── */
+.game-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+  gap:.75rem;padding-bottom:3rem;
+}
+.ad-infeed{grid-column:1/-1;display:flex;justify-content:center;margin:.3rem 0}
+.ad-infeed-inner{
+  width:100%;max-width:728px;height:90px;
+  background:var(--surface2);border:1px dashed var(--border);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--muted);font-family:'DM Mono',monospace;font-size:.68rem;letter-spacing:.04em;
+}
+.no-results{grid-column:1/-1;text-align:center;padding:4rem 0;color:var(--muted);font-family:'DM Mono',monospace;font-size:.82rem}
+
+/* ── GAME CARDS ─────────────────────────────────────── */
+.game-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);overflow:hidden;cursor:pointer;
+  transition:transform .14s,box-shadow .14s,border-color .14s;
+  position:relative;
+}
+.game-card:hover{transform:translateY(-3px);box-shadow:0 8px 32px rgba(124,106,247,.2);border-color:var(--accent)}
+.game-thumb{width:100%;aspect-ratio:16/9;background:var(--surface2);position:relative;overflow:hidden}
+.game-thumb img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.game-card:hover .game-thumb img{transform:scale(1.04)}
+.game-thumb canvas{position:absolute;top:0;left:0;width:100%;height:100%}
+.play-overlay{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,0);transition:background .2s;
+}
+.game-card:hover .play-overlay{background:rgba(0,0,0,.45)}
+.play-btn{
+  width:42px;height:42px;background:var(--accent);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;transform:scale(.75);transition:all .2s;
+  font-size:1rem;color:#fff;box-shadow:0 0 20px rgba(124,106,247,.6);
+}
+.game-card:hover .play-btn{opacity:1;transform:scale(1)}
+.game-info{padding:.55rem .75rem .65rem}
+.game-info h3{font-size:.78rem;font-weight:700;letter-spacing:-.01em;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.game-meta{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.tag{font-family:'DM Mono',monospace;font-size:.57rem;padding:2px 6px;background:var(--surface2);border-radius:99px;color:var(--muted);font-weight:500;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;border:1px solid var(--border)}
+.badge-hot{background:rgba(249,115,22,.15);color:var(--hot);border-color:rgba(249,115,22,.3)}
+.badge-new{background:rgba(34,197,94,.12);color:var(--green);border-color:rgba(34,197,94,.3)}
+
+/* ── SIDEBAR ────────────────────────────────────────── */
+.sidebar-col{padding-top:2rem;display:flex;flex-direction:column;gap:1.25rem;position:sticky;top:78px}
+.sidebar-label{font-family:'DM Mono',monospace;font-size:.62rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.5rem}
+#ad-sidebar-rect{
+  width:300px;min-height:250px;
+  background:var(--surface2);border:1px dashed var(--border);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--muted);font-family:'DM Mono',monospace;font-size:.68rem;flex-direction:column;gap:4px
+}
+#ad-sidebar-tall{
+  width:300px;min-height:600px;
+  background:var(--surface2);border:1px dashed var(--border);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--muted);font-family:'DM Mono',monospace;font-size:.68rem;flex-direction:column;gap:4px
+}
+
+/* ── FOOTER ─────────────────────────────────────────── */
+#ad-footer{display:flex;justify-content:center;padding:14px 0 8px;border-top:1px solid var(--border)}
+#ad-footer-inner{
+  width:728px;max-width:calc(100% - 2rem);height:90px;
+  background:var(--surface2);border:1px dashed var(--border);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--muted);font-family:'DM Mono',monospace;font-size:.68rem;letter-spacing:.04em
+}
+footer{border-top:1px solid var(--border);padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;font-size:.75rem;color:var(--muted);font-family:'DM Mono',monospace}
+
+/* ── GAME MODAL (Pizza Edition style fullscreen) ────── */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.85);
+  display:none;align-items:center;justify-content:center;
+  padding:.75rem;backdrop-filter:blur(10px);
+}
+.modal-backdrop.open{display:flex}
+.modal{
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  width:100%;max-width:1040px;height:92vh;max-height:740px;
+  overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:0 32px 100px rgba(0,0,0,.6),0 0 0 1px rgba(124,106,247,.15);
+}
+.modal-header{
+  padding:.7rem 1rem;display:flex;align-items:center;
+  justify-content:space-between;border-bottom:1px solid var(--border);
+  flex-shrink:0;gap:.5rem;background:var(--surface);
+}
+.modal-left{display:flex;align-items:center;gap:.6rem;min-width:0}
+.modal-title{font-size:.9rem;font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modal-tag{font-family:'DM Mono',monospace;font-size:.58rem;padding:2px 7px;border-radius:99px;border:1px solid var(--border);color:var(--muted);white-space:nowrap}
+.modal-right{display:flex;align-items:center;gap:.35rem;flex-shrink:0}
+.modal-action-btn{
+  font-family:'Inter',sans-serif;font-size:.68rem;font-weight:600;
+  padding:5px 12px;border-radius:6px;border:1px solid var(--border);
+  background:var(--surface2);cursor:pointer;color:var(--muted);
+  transition:all .15s;white-space:nowrap;
+}
+.modal-action-btn:hover{border-color:var(--accent);color:var(--text);background:rgba(124,106,247,.1)}
+.modal-action-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.modal-action-btn.primary:hover{background:var(--accent2)}
+.modal-close{
+  width:30px;height:30px;border-radius:7px;border:1px solid var(--border);
+  background:var(--surface2);cursor:pointer;font-size:.85rem;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .15s;color:var(--muted);flex-shrink:0;
+}
+.modal-close:hover{background:#e55;border-color:#e55;color:#fff}
+.modal-game{flex:1;position:relative;overflow:hidden;background:#000}
+.modal-game iframe{display:block;width:100%;height:100%;position:absolute;top:0;left:0;border:none}
+.loading-screen{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;background:#000;gap:16px;
+}
+.spinner{width:32px;height:32px;border:2px solid #222;border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-name{font-family:'DM Mono',monospace;font-size:.75rem;color:#555;letter-spacing:.04em}
+.modal-footer-bar{
+  padding:.4rem 1rem;border-top:1px solid var(--border);
+  font-family:'DM Mono',monospace;font-size:.65rem;color:var(--muted);
+  flex-shrink:0;display:flex;align-items:center;justify-content:space-between;
+  background:var(--surface);
+}
+
+/* ── RESPONSIVE ─────────────────────────────────────── */
+@media(max-width:960px){.page-body{grid-template-columns:1fr}.sidebar-col{display:none}#ad-top{display:none}}
+@media(max-width:540px){header{padding:0 .75rem}.search-input{width:120px}.hero{padding:1.5rem 0 1rem}.game-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.55rem}.nav-filters{gap:.2rem}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">&#9679; Arcade</div>
+  <div class="nav-filters">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="action">Action</button>
+    <button class="filter-btn" data-filter="arcade">Arcade</button>
+    <button class="filter-btn" data-filter="racing">Racing</button>
+    <button class="filter-btn" data-filter="shooter">Shooter</button>
+    <button class="filter-btn" data-filter="io">IO</button>
+    <button class="filter-btn" data-filter="sports">Sports</button>
+    <button class="filter-btn" data-filter="puzzle">Puzzle</button>
+    <button class="filter-btn" data-filter="clicker">Clicker</button>
+    <button class="filter-btn" data-filter="2player">2 Player</button>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon">&#128269;</span>
+    <input class="search-input" id="searchInput" type="text" placeholder="Search games...">
+  </div>
+</header>
+
+<!-- AD: TOP LEADERBOARD (728x90) — replace contents with AdSense <ins> tag -->
+<div id="ad-top">
+  <div id="ad-top-inner"><!-- INSERT ADSENSE 728x90 LEADERBOARD HERE --><span>Ad Space &#8212; 728&#215;90</span></div>
+</div>
+
+<!-- PAGE BODY -->
+<div class="page-body">
+  <div class="main-col">
+    <div class="hero">
+      <h1><span class="grad">Play anything.</span> Anywhere.<span class="count-badge" id="countBadge">0 games</span></h1>
+      <p>// unblocked &#183; free &#183; instant play</p>
+    </div>
+    <div class="game-grid" id="gameGrid"></div>
+  </div>
+  <aside class="sidebar-col">
+    <div>
+      <div class="sidebar-label">Advertisement</div>
+      <!-- AD: SIDEBAR 300x250 — replace with AdSense <ins> tag -->
+      <div id="ad-sidebar-rect"><!-- INSERT ADSENSE 300x250 HERE --><span>Ad Space</span><span style="opacity:.5">300&#215;250</span></div>
+    </div>
+    <div>
+      <div class="sidebar-label">Advertisement</div>
+      <!-- AD: SIDEBAR 300x600 — replace with AdSense <ins> tag -->
+      <div id="ad-sidebar-tall"><!-- INSERT ADSENSE 300x600 HERE --><span>Ad Space</span><span style="opacity:.5">300&#215;600</span></div>
+    </div>
+  </aside>
+</div>
+
+<!-- AD: FOOTER (728x90) — replace contents with AdSense <ins> tag -->
+<div id="ad-footer">
+  <div id="ad-footer-inner"><!-- INSERT ADSENSE 728x90 FOOTER HERE --><span>Ad Space &#8212; 728&#215;90</span></div>
+</div>
+
+<footer>
+  <span>&#169; 2026 Arcade</span>
+  <span>unblocked &#183; free &#183; no downloads</span>
+</footer>
+
+<!-- GAME MODAL — Pizza Edition style iframe window -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-left">
+        <div class="modal-title" id="modalTitle">Game</div>
+        <span class="modal-tag" id="modalTag">loading</span>
+      </div>
+      <div class="modal-right">
+        <button class="modal-action-btn primary" id="modalFullscreen">&#9974; Fullscreen</button>
+        <button class="modal-action-btn" id="modalNewTab">&#8599; New Tab</button>
+        <button class="modal-close" id="modalClose" title="Close">&#10005;</button>
+      </div>
+    </div>
+    <div class="modal-game" id="modalGameArea"></div>
+    <div class="modal-footer-bar">
+      <span id="modalHint" style="color:#555"></span>
+      <span id="modalSrc" style="color:#333"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  GAME REGISTRY
+//  Modeled after Pizza Edition's iframe embed approach.
+//  Each game loads in a fullscreen iframe modal window.
+//  Sources: ubg77.github.io (Pizza Edition's primary host mirror),
+//           direct .io game sites, and local self-hosted games.
+//
+//  type:"iframe" → loads external URL
+//  type:"local"  → loads games/<id>/index.html (always works)
+// ═══════════════════════════════════════════════════════════════
+
+const U = "https://ubg77.github.io/update"; // Pizza Edition's main host mirror
+
+const GAMES = [
+  // ─────────────────────────────────────────────────────────────
+  //  🔥 TRENDING (Pizza Edition top picks)
+  // ─────────────────────────────────────────────────────────────
+  {id:"slope",             name:"Slope",                 tag:"action",  hot:true,
+   url:U+"/slope/",
+   thumb:"https://imgs.crazygames.com/slope_16x9/20240904100614/slope_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"A / D or ← → to steer the ball"},
+
+  {id:"subway-surfers",    name:"Subway Surfers",         tag:"action",  hot:true,
+   url:U+"/subway-surfers/",
+   thumb:"https://imgs.crazygames.com/subway-surfers_16x9/20250219053238/subway-surfers_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Arrow keys to move, jump, roll"},
+
+  {id:"retro-bowl",        name:"Retro Bowl",             tag:"sports",  hot:true,
+   url:U+"/retro-bowl/",
+   thumb:"https://imgs.crazygames.com/retro-bowl_16x9/20230131123534/retro-bowl_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Click or swipe to pass · tap to run"},
+
+  {id:"drift-hunters",     name:"Drift Hunters",          tag:"racing",  hot:true,
+   url:U+"/drift-hunters/",
+   thumb:"https://imgs.crazygames.com/drift-hunters_16x9/20220803121250/drift-hunters_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"WASD to drive · Space handbrake"},
+
+  {id:"1v1-lol",           name:"1v1.LOL",                tag:"shooter", hot:true,
+   url:U+"/1v1-lol/",
+   thumb:"https://imgs.crazygames.com/1v1-lol_16x9/20241219115821/1v1-lol_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"WASD move · Mouse aim · Z/X/C/V build"},
+
+  {id:"geometry-dash",     name:"Geometry Dash",          tag:"action",  hot:true,
+   url:U+"/geometry-dash/",
+   thumb:"https://imgs.crazygames.com/geometry-dash-lite_16x9/20221213072018/geometry-dash-lite_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Space or click to jump over obstacles"},
+
+  {id:"cookie-clicker",    name:"Cookie Clicker",         tag:"clicker", hot:true,
+   url:"https://orteil.dashnet.org/cookieclicker/",
+   thumb:"https://imgs.crazygames.com/cookie-clicker_16x9/20221006084444/cookie-clicker_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Click the cookie · buy upgrades to automate"},
+
+  {id:"tunnel-rush",       name:"Tunnel Rush",            tag:"action",  hot:true,
+   url:U+"/tunnel-rush/",
+   thumb:"https://imgs.crazygames.com/tunnel-rush_16x9/20230614083432/tunnel-rush_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"A/D or ← → to dodge walls in the tunnel"},
+
+  {id:"drive-mad",         name:"Drive Mad",              tag:"racing",  hot:true,
+   url:U+"/drive-mad/",
+   thumb:"https://imgs.crazygames.com/drive-mad_16x9/20230614083231/drive-mad_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Up/Down to accelerate · balance your vehicle"},
+
+  {id:"snow-rider-3d",     name:"Snow Rider 3D",          tag:"racing",  hot:true,
+   url:U+"/snow-rider-3d/",
+   thumb:"https://imgs.crazygames.com/snow-rider-3d_16x9/20230206115946/snow-rider-3d_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"← → to steer down the slope · dodge trees"},
+
+  // ─────────────────────────────────────────────────────────────
+  //  ACTION
+  // ─────────────────────────────────────────────────────────────
+  {id:"run-3",             name:"Run 3",                  tag:"action",
+   url:U+"/run-3/",
+   thumb:"https://imgs.crazygames.com/run-3_16x9/20230130143016/run-3_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Arrow keys to run through space tunnels"},
+
+  {id:"vex-7",             name:"Vex 7",                  tag:"action",
+   url:U+"/vex-7/",
+   thumb:"https://imgs.crazygames.com/vex-7_16x9/20240208083133/vex-7_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"WASD or arrow keys to run and jump"},
+
+  {id:"only-up",           name:"Only Up!",               tag:"action",
+   url:U+"/only-up/",
+   thumb:"https://imgs.crazygames.com/only-up_16x9/20230626081708/only-up_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"WASD move · Space jump · Mouse look"},
+
+  {id:"stickman-hook",     name:"Stickman Hook",           tag:"action",
+   url:U+"/stickman-hook/",
+   thumb:"https://imgs.crazygames.com/stickman-hook_16x9/20241016103507/stickman-hook_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Click and hold to swing on hooks"},
+
+  {id:"getting-over-it",   name:"Getting Over It",        tag:"action",
+   url:U+"/getting-over-it/",
+   thumb:"https://imgs.crazygames.com/getting-over-it_16x9/20231011113014/getting-over-it_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Mouse to swing the hammer upward"},
+
+  {id:"dreadhead-parkour", name:"Dreadhead Parkour",      tag:"action",
+   url:U+"/dreadhead-parkour/",
+   thumb:"https://imgs.crazygames.com/dreadhead-parkour_16x9/20230614083532/dreadhead-parkour_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Arrow keys to run · Space to jump"},
+
+  {id:"cluster-rush",      name:"Cluster Rush",           tag:"action",  hot:true,
+   url:U+"/cluster-rush/",
+   thumb:"https://imgs.crazygames.com/cluster-rush_16x9/20230614083618/cluster-rush_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"WASD move · Space jump between trucks"},
+
+  {id:"ovo",               name:"OvO",                    tag:"action",
+   url:U+"/ovo/",
+   thumb:"https://imgs.crazygames.com/ovo_16x9/20230614083826/ovo_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Arrow keys move · Space jump · S slide"},
+
+  {id:"electron-dash",     name:"Electron Dash",          tag:"action",
+   url:U+"/electron-dash/",
+   thumb:"https://imgs.crazygames.com/electron-dash_16x9/20230614083911/electron-dash_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"← → to dodge walls in the tunnel"},
+
+  {id:"temple-run-2",      name:"Temple Run 2",           tag:"action",
+   url:U+"/temple-run-2/",
+   thumb:"https://imgs.crazygames.com/temple-run-2_16x9/20241004065014/temple-run-2_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Arrow keys to turn, jump, and slide"},
+
+  {id:"g-switch-3",        name:"G Switch 3",             tag:"action",
+   url:U+"/g-switch-3/",
+   thumb:"https://imgs.crazygames.com/g-switch-3_16x9/20230614084018/g-switch-3_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Click or Space to switch gravity"},
+
+  {id:"bad-ice-cream",     name:"Bad Ice Cream",          tag:"action",
+   url:U+"/bad-ice-cream/",
+   thumb:"https://imgs.crazygames.com/bad-ice-cream_16x9/20221028110702/bad-ice-cream_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Arrow keys move · Space shoot ice"},
+
+  // ─────────────────────────────────────────────────────────────
+  //  SHOOTER
+  // ─────────────────────────────────────────────────────────────
+  {id:"krunker",           name:"Krunker.io",             tag:"shooter", hot:true,
+   url:"https://krunker.io/",
+   thumb:"https://imgs.crazygames.com/krunker-io_16x9/20241105070547/krunker-io_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"WASD move · Mouse aim · Click shoot · R reload"},
+
+  {id:"bullet-force",      name:"Bullet Force",            tag:"shooter",
+   url:U+"/bullet-force/",
+   thumb:"https://imgs.crazygames.com/bullet-force-multiplayer_16x9/20230817112618/bullet-force-multiplayer_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"WASD move · Mouse aim · LMB shoot"},
+
+  {id:"combat-reloaded",   name:"Combat Reloaded",         tag:"shooter",
+   url:U+"/combat-reloaded/",
+   thumb:"https://imgs.crazygames.com/combat-reloaded_16x9/20221111100700/combat-reloaded_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"WASD move · Mouse aim · LMB fire"},
+
+  {id:"funny-shooter-2",   name:"Funny Shooter 2",         tag:"shooter",
+   url:U+"/funny-shooter-2/",
+   thumb:"https://imgs.crazygames.com/funny-shooter-2_16x9/20230614084126/funny-shooter-2_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"WASD move · Mouse aim · Click shoot"},
+
+  {id:"masked-forces",     name:"Masked Forces",           tag:"shooter",
+   url:U+"/masked-forces/",
+   thumb:"https://imgs.crazygames.com/masked-forces_16x9/20230614084226/masked-forces_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"WASD move · Mouse aim · LMB shoot"},
+
+  {id:"rooftop-snipers",   name:"Rooftop Snipers",         tag:"shooter",
+   url:U+"/rooftop-snipers/",
+   thumb:"https://imgs.crazygames.com/rooftop-snipers_16x9/20230825095817/rooftop-snipers_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"W jump · E shoot  |  I jump · O shoot (2P)"},
+
+  {id:"getaway-shootout",  name:"Getaway Shootout",        tag:"shooter",
+   url:U+"/getaway-shootout/",
+   thumb:"https://imgs.crazygames.com/getaway-shootout_16x9/20230614084315/getaway-shootout_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"W/E jump/shoot  |  I/O jump/shoot (2P)"},
+
+  // ─────────────────────────────────────────────────────────────
+  //  IO GAMES
+  // ─────────────────────────────────────────────────────────────
+  {id:"agar-io",           name:"Agar.io",                tag:"io",      hot:true,
+   url:"https://agar.io/",
+   thumb:"https://imgs.crazygames.com/agar-io_16x9/20230614082011/agar-io_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Mouse to move · Space to split · W eject"},
+
+  {id:"slither-io",        name:"Slither.io",             tag:"io",      hot:true,
+   url:"https://slither.io/",
+   thumb:"https://imgs.crazygames.com/slither-io_16x9/20221103132616/slither-io_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Mouse to steer · Click or Space to boost"},
+
+  {id:"paper-io-2",        name:"Paper.io 2",             tag:"io",
+   url:U+"/paper-io-2/",
+   thumb:"https://imgs.crazygames.com/paper-io-2_16x9/20241119122630/paper-io-2_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"WASD or arrow keys to expand your territory"},
+
+  {id:"diep-io",           name:"Diep.io",                tag:"io",
+   url:"https://diep.io/",
+   thumb:"https://imgs.crazygames.com/diep-io_16x9/20230614082055/diep-io_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"WASD move · Mouse aim · LMB shoot · E upgrade"},
+
+  {id:"zombs-royale",      name:"Zombs Royale",           tag:"io",
+   url:"https://zombsroyale.io/",
+   thumb:"https://imgs.crazygames.com/zombs-royale-io_16x9/20230614082207/zombs-royale-io_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"WASD move · Mouse aim · LMB shoot · R reload"},
+
+  {id:"hole-io",           name:"Hole.io",                tag:"io",
+   url:U+"/hole-io/",
+   thumb:"https://imgs.crazygames.com/hole-io_16x9/20230614082521/hole-io_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"WASD or mouse to move and swallow objects"},
+
+  {id:"skribbl-io",        name:"Skribbl.io",             tag:"io",
+   url:"https://skribbl.io/",
+   thumb:"https://imgs.crazygames.com/skribbl-io_16x9/20221013103644/skribbl-io_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Draw or type your guess to win points"},
+
+  // ─────────────────────────────────────────────────────────────
+  //  RACING
+  // ─────────────────────────────────────────────────────────────
+  {id:"moto-x3m",          name:"Moto X3M",               tag:"racing",  hot:true,
+   url:U+"/moto-x3m/",
+   thumb:"https://imgs.crazygames.com/moto-x3m_16x9/20241014120830/moto-x3m_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Up/Down accelerate/brake · Left/Right balance"},
+
+  {id:"moto-x3m-2",        name:"Moto X3M 2",             tag:"racing",
+   url:U+"/moto-x3m-2/",
+   thumb:"https://imgs.crazygames.com/moto-x3m-2_16x9/20230206115946/moto-x3m-2_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Arrow keys to ride · tilt to balance"},
+
+  {id:"moto-x3m-winter",   name:"Moto X3M Winter",        tag:"racing",
+   url:U+"/moto-x3m-winter/",
+   thumb:"https://imgs.crazygames.com/moto-x3m-winter_16x9/20230103115426/moto-x3m-winter_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Arrow keys to ride through winter levels"},
+
+  {id:"madalin-stunt-2",   name:"Madalin Stunt Cars 2",   tag:"racing",
+   url:U+"/madalin-stunt-cars-2/",
+   thumb:"https://imgs.crazygames.com/madalin-stunt-cars-2_16x9/20230206115946/madalin-stunt-cars-2_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"WASD drive · Space brake · R reset car"},
+
+  {id:"madalin-stunt-3",   name:"Madalin Stunt Cars 3",   tag:"racing",
+   url:U+"/madalin-stunt-cars-3/",
+   thumb:"https://imgs.crazygames.com/madalin-stunt-cars-2_16x9/20230206115946/madalin-stunt-cars-2_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"WASD drive · Space brake · choose any car"},
+
+  {id:"highway-traffic",   name:"Highway Traffic",         tag:"racing",
+   url:U+"/highway-traffic/",
+   thumb:"https://imgs.crazygames.com/highway-traffic_16x9/20230614083026/highway-traffic_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"← → to change lanes · dodge traffic"},
+
+  {id:"poly-track",        name:"Poly Track",              tag:"racing",  hot:true,
+   url:U+"/poly-track/",
+   thumb:"https://imgs.crazygames.com/poly-track_16x9/20230614083231/poly-track_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"WASD or arrows to drive on the track"},
+
+  {id:"grand-prix-hero",   name:"Grand Prix Hero",         tag:"racing",
+   url:U+"/grand-prix-hero/",
+   thumb:"https://imgs.crazygames.com/grand-prix-hero_16x9/20230206120018/grand-prix-hero_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"← → steer · Up/Down accelerate/brake"},
+
+  // ─────────────────────────────────────────────────────────────
+  //  SPORTS
+  // ─────────────────────────────────────────────────────────────
+  {id:"basketball-stars",  name:"Basketball Stars",        tag:"sports",
+   url:U+"/basketball-stars/",
+   thumb:"https://imgs.crazygames.com/basketball-stars-multiplayer_16x9/20250108073513/basketball-stars-multiplayer_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"WASD move · K shoot or steal"},
+
+  {id:"penalty-shooters-2",name:"Penalty Shooters 2",      tag:"sports",
+   url:U+"/penalty-shooters-2/",
+   thumb:"https://imgs.crazygames.com/penalty-shooters-2_16x9/20230614083911/penalty-shooters-2_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Click to aim and shoot · time your power"},
+
+  {id:"football-legends",  name:"Football Legends",        tag:"sports",
+   url:U+"/football-legends/",
+   thumb:"https://imgs.crazygames.com/football-legends_16x9/20230614084018/football-legends_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"WASD move · Space shoot · L pass"},
+
+  {id:"soccer-random",     name:"Soccer Random",           tag:"sports",
+   url:U+"/soccer-random/",
+   thumb:"https://imgs.crazygames.com/soccer-random_16x9/20230614082813/soccer-random_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"W = P1 jump/kick · Up = P2 jump/kick"},
+
+  {id:"basketball-random", name:"Basketball Random",       tag:"sports",
+   url:U+"/basketball-random/",
+   thumb:"https://imgs.crazygames.com/basketball-random_16x9/20230614082914/basketball-random_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"W = P1 · Up = P2 — wild random physics"},
+
+  {id:"volley-random",     name:"Volleyball Random",       tag:"sports",
+   url:U+"/volleyball-random/",
+   thumb:"https://imgs.crazygames.com/volleyball-random_16x9/20230614082948/volleyball-random_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"W = P1 jump · Up = P2 jump"},
+
+  // ─────────────────────────────────────────────────────────────
+  //  2 PLAYER
+  // ─────────────────────────────────────────────────────────────
+  {id:"fireboy-watergirl", name:"Fireboy & Watergirl",     tag:"2player",
+   url:U+"/fireboy-and-watergirl-1/",
+   thumb:"https://imgs.crazygames.com/fireboy-and-watergirl-1-forest-temple_16x9/20241114081255/fireboy-and-watergirl-1-forest-temple_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"WASD = water girl · Arrows = fire boy"},
+
+  {id:"house-of-hazards",  name:"House of Hazards",        tag:"2player",
+   url:U+"/house-of-hazards/",
+   thumb:"https://imgs.crazygames.com/house-of-hazards_16x9/20221111104930/house-of-hazards_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"WASD move · F interact — avoid household hazards"},
+
+  {id:"gladihoppers",      name:"Gladihoppers",            tag:"2player",
+   url:U+"/gladihoppers/",
+   thumb:"https://imgs.crazygames.com/gladihoppers_16x9/20230614084126/gladihoppers_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"WASD = P1 · Arrows = P2 — fight to the death"},
+
+  {id:"stickman-climb-2",  name:"Stickman Climb 2",        tag:"2player",
+   url:U+"/stickman-climb-2/",
+   thumb:"https://imgs.crazygames.com/stickman-climb-2_16x9/20230614084226/stickman-climb-2_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"W/A/S/D vs Arrows — race to the top"},
+
+  // ─────────────────────────────────────────────────────────────
+  //  ARCADE
+  // ─────────────────────────────────────────────────────────────
+  {id:"fnaf",              name:"Five Nights at Freddy's", tag:"arcade",
+   url:U+"/five-nights-at-freddys/",
+   thumb:"https://imgs.crazygames.com/five-nights-at-freddys_16x9/20221010074342/five-nights-at-freddys_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Mouse to check cameras and close doors — survive!"},
+
+  {id:"tiny-fishing",      name:"Tiny Fishing",            tag:"arcade",
+   url:U+"/tiny-fishing/",
+   thumb:"https://imgs.crazygames.com/tiny-fishing_16x9/20230614082948/tiny-fishing_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Click to cast · click again to reel in fish"},
+
+  {id:"stack-ball",        name:"Stack Ball",              tag:"arcade",
+   url:U+"/stack-bounce/",
+   thumb:"https://imgs.crazygames.com/stackball-3d_16x9/20220726104910/stackball-3d_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Click or tap to smash through platforms"},
+
+  {id:"parking-fury",      name:"Parking Fury",            tag:"arcade",
+   url:U+"/parking-fury/",
+   thumb:"https://imgs.crazygames.com/parking-fury_16x9/20230206120640/parking-fury_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Arrow keys to drive · park without crashing"},
+
+  {id:"blumgi-ball",       name:"Blumgi Ball",             tag:"arcade",
+   url:U+"/blumgi-ball/",
+   thumb:"https://imgs.crazygames.com/blumgi-ball_16x9/20230614083026/blumgi-ball_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Aim with mouse · click to launch the ball"},
+
+  {id:"red-ball-4",        name:"Red Ball 4",              tag:"arcade",
+   url:U+"/red-ball-4/",
+   thumb:"https://imgs.crazygames.com/red-ball-4_16x9/20230614083026/red-ball-4_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Arrow keys to roll and jump · defeat squares"},
+
+  // ─────────────────────────────────────────────────────────────
+  //  PUZZLE
+  // ─────────────────────────────────────────────────────────────
+  {id:"suika",             name:"Suika Game",              tag:"puzzle",  hot:true,
+   url:U+"/suika-game/",
+   thumb:"https://imgs.crazygames.com/suika-game_16x9/20231011113245/suika-game_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Mouse to aim · click to drop fruit"},
+
+  {id:"the-impossible-quiz",name:"The Impossible Quiz",   tag:"puzzle",
+   url:U+"/the-impossible-quiz/",
+   thumb:"https://imgs.crazygames.com/the-impossible-quiz_16x9/20230614083618/the-impossible-quiz_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Think outside the box — answers are never obvious"},
+
+  {id:"bloxorz",           name:"Bloxorz",                tag:"puzzle",
+   url:U+"/bloxorz/",
+   thumb:"https://imgs.crazygames.com/bloxorz_16x9/20230614083532/bloxorz_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Arrow keys to roll the block into the hole"},
+
+  {id:"cut-the-rope",      name:"Cut the Rope",           tag:"puzzle",
+   url:U+"/cut-the-rope/",
+   thumb:"https://imgs.crazygames.com/cut-the-rope_16x9/20221118093716/cut-the-rope_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Click and drag to cut ropes · feed the monster"},
+
+  {id:"water-color-sort",  name:"Water Color Sort",       tag:"puzzle",
+   url:U+"/water-color-sort/",
+   thumb:"https://imgs.crazygames.com/water-color-sort_16x9/20230614083826/water-color-sort_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Click tubes to pour water · sort by color"},
+
+  // ─────────────────────────────────────────────────────────────
+  //  CLICKER / IDLE
+  // ─────────────────────────────────────────────────────────────
+  {id:"bitlife",           name:"BitLife",                tag:"clicker", hot:true,
+   url:U+"/bitlife/",
+   thumb:"https://imgs.crazygames.com/bitlife_16x9/20230614084018/bitlife_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Click choices to live your life simulation"},
+
+  {id:"clicker-heroes",    name:"Clicker Heroes",         tag:"clicker",
+   url:U+"/clicker-heroes/",
+   thumb:"https://imgs.crazygames.com/clicker-heroes_16x9/20230614084226/clicker-heroes_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Click monsters · hire heroes · progress infinitely"},
+
+  {id:"idle-ants",         name:"Idle Ants",              tag:"clicker",
+   url:U+"/idle-ants/",
+   thumb:"https://imgs.crazygames.com/idle-ants_16x9/20230614084315/idle-ants_16x9-cover?auto=format&fit=crop&w=400",
+   hint:"Click to spawn ants · grow your colony"},
+
+  // ─────────────────────────────────────────────────────────────
+  //  SELF-HOSTED LOCAL GAMES (always work, no external dependency)
+  // ─────────────────────────────────────────────────────────────
+  {id:"snake",      name:"Snake",           tag:"arcade",  local:true, hint:"Arrow keys to move · eat food · avoid walls"},
+  {id:"tetris",     name:"Tetris",          tag:"puzzle",  local:true, hot:true, hint:"Arrows move/rotate · Space hard drop"},
+  {id:"breakout",   name:"Breakout",        tag:"arcade",  local:true, hint:"Mouse or arrows to move paddle"},
+  {id:"flappy",     name:"Flappy Bird",     tag:"arcade",  local:true, hot:true, hint:"Click or Space to flap"},
+  {id:"asteroids",  name:"Asteroids",       tag:"arcade",  local:true, hint:"Arrows fly · Space shoot rocks"},
+  {id:"minesweeper",name:"Minesweeper",     tag:"puzzle",  local:true, hint:"Left-click reveal · Right-click flag"},
+  {id:"pong",       name:"Pong",            tag:"sports",  local:true, hint:"W/S left · Up/Down right paddle"},
+  {id:"2048",       name:"2048",            tag:"puzzle",  local:true, hot:true, hint:"Arrow keys to slide tiles"},
+  {id:"dino",       name:"Dino Run",        tag:"action",  local:true, hint:"Space / Up jump · Down duck"},
+];
+
+// ── Thumbnail art for local games ──────────────────────────
+function drawLocalThumb(id, canvas) {
+  const ctx = canvas.getContext("2d"), W = canvas.width, H = canvas.height;
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, "#1a1a22"); grad.addColorStop(1, "#22222e");
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+
+  const fns = {
+    snake: () => {
+      for(let i=0;i<6;i++){
+        const alpha = 1 - i * 0.14;
+        ctx.fillStyle = i===0 ? "#7c6af7" : `rgba(124,106,247,${alpha})`;
+        ctx.beginPath(); ctx.roundRect(18+i*22, H/2-9, 18, 18, 4); ctx.fill();
+      }
+      ctx.fillStyle="#f97316"; ctx.beginPath(); ctx.arc(10, H/2, 6, 0, Math.PI*2); ctx.fill();
+    },
+    tetris: () => {
+      const cols=["#7c6af7","#a855f7","#6366f1","#8b5cf6","#9333ea","#7c3aed","#6d28d9","#5b21b6"];
+      [[0,3,0],[0,4,1],[1,3,2],[1,4,3],[2,2,4],[2,3,5],[3,2,6],[3,3,7]].forEach(([r,c,ci])=>{
+        ctx.fillStyle=cols[ci]; ctx.fillRect(12+c*18, 4+r*18, 16, 16);
+      });
+    },
+    breakout: () => {
+      const cs=["#7c6af7","#a855f7","#6366f1","#8b5cf6"];
+      for(let r=0;r<4;r++) for(let c=0;c<7;c++){
+        ctx.fillStyle=cs[r]; ctx.beginPath(); ctx.roundRect(5+c*22,5+r*12,20,9,2); ctx.fill();
+      }
+      ctx.fillStyle="#7c6af7"; ctx.beginPath(); ctx.roundRect(44,H-14,60,8,4); ctx.fill();
+      ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(74,H-22,6,0,Math.PI*2); ctx.fill();
+    },
+    flappy: () => {
+      ctx.fillStyle="#22222e";
+      for(let i=0;i<3;i++){ctx.fillRect(28+i*54,0,22,24+i*5);ctx.fillRect(28+i*54,H-(18+i*7),22,18+i*7);}
+      ctx.save(); ctx.translate(20, H/2);
+      ctx.fillStyle="#f97316"; ctx.beginPath(); ctx.ellipse(0,0,12,8,0,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(6,-1,3,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    },
+    asteroids: () => {
+      ctx.strokeStyle="#7c6af7"; ctx.lineWidth=1.5;
+      [[50,34,18],[108,55,12],[38,58,9]].forEach(([x,y,r])=>{
+        ctx.beginPath();
+        for(let i=0;i<8;i++){const a=i*Math.PI*2/8,rv=r+(i%2?-3:3);i?ctx.lineTo(x+Math.cos(a)*rv,y+Math.sin(a)*rv):ctx.moveTo(x+Math.cos(a)*rv,y+Math.sin(a)*rv);}
+        ctx.closePath(); ctx.stroke();
+      });
+      ctx.strokeStyle="#fff"; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(76,H-7); ctx.lineTo(70,H-1); ctx.lineTo(82,H-1); ctx.closePath(); ctx.stroke();
+    },
+    minesweeper: () => {
+      for(let r=0;r<6;r++) for(let c=0;c<8;c++){
+        ctx.fillStyle=(r+c)%2===0?"#2a2a38":"#222230"; ctx.fillRect(5+c*20,3+r*13,18,11);
+      }
+      ctx.font="8px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+      ctx.fillText("💣",5+2*20+9,3+1*13+5.5); ctx.fillText("🚩",5+5*20+9,3+3*13+5.5);
+      ctx.textAlign="left"; ctx.textBaseline="alphabetic";
+    },
+    pong: () => {
+      ctx.fillStyle="#0f0f13"; ctx.fillRect(0,0,W,H);
+      ctx.fillStyle="#7c6af7"; ctx.beginPath(); ctx.roundRect(6,H/2-20,9,40,3); ctx.fill();
+      ctx.fillStyle="#a855f7"; ctx.beginPath(); ctx.roundRect(W-15,H/2-16,9,32,3); ctx.fill();
+      ctx.setLineDash([5,5]); ctx.strokeStyle="#222"; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(W/2,0); ctx.lineTo(W/2,H); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle="#fff"; ctx.shadowColor="#7c6af7"; ctx.shadowBlur=8;
+      ctx.beginPath(); ctx.arc(W/2+16,H/2,7,0,Math.PI*2); ctx.fill(); ctx.shadowBlur=0;
+    },
+    "2048": () => {
+      const t=[["2","#4f46e5"],["4","#7c3aed"],["8","#9333ea"],["16","#a855f7"],["32","#c026d3"],["64","#db2777"],["128","#e11d48"],["256","#dc2626"],["2","#4f46e5"],["4","#7c3aed"],["8","#9333ea"],["16","#a855f7"],["32","#c026d3"],["64","#db2777"],["128","#e11d48"],["256","#dc2626"]];
+      t.forEach(([n,bg],i)=>{const r=Math.floor(i/4),c=i%4;ctx.fillStyle=bg+"aa";ctx.beginPath();ctx.roundRect(2+c*39,2+r*20,36,18,3);ctx.fill();ctx.fillStyle="#fff";ctx.font="bold 7px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(n,2+c*39+18,2+r*20+9);});
+      ctx.textAlign="left"; ctx.textBaseline="alphabetic";
+    },
+    dino: () => {
+      ctx.fillStyle="#7c6af7"; ctx.fillRect(0,H-8,W,2);
+      ctx.fillStyle="#a855f7"; ctx.beginPath(); ctx.roundRect(28,H-30,13,20,3); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(28,H-38,19,10,3); ctx.fill();
+      ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(43,H-34,2.5,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle="#6366f1";
+      for(let i=0;i<3;i++) ctx.fillRect(70+i*34, H-20-(i===1?4:0), 7, 20+(i===1?4:0));
+    },
+  };
+  if (fns[id]) fns[id]();
+  else {
+    ctx.fillStyle="#7c6af7"; ctx.font="bold 9px sans-serif";
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    const g = GAMES.find(g=>g.id===id);
+    ctx.fillText(g?g.name.toUpperCase():id, W/2, H/2);
+    ctx.textAlign="left"; ctx.textBaseline="alphabetic";
+  }
+}
+
+// ── Render grid ──────────────────────────────────────────────
+let activeFilter = "all";
+
+function renderGrid(filter, search) {
+  filter = filter || "all"; search = search || "";
+  const grid = document.getElementById("gameGrid");
+  grid.innerHTML = "";
+  const q = search.trim().toLowerCase();
+
+  const filtered = GAMES.filter(g => {
+    const mf = filter === "all" || g.tag === filter;
+    const ms = !q || g.name.toLowerCase().includes(q) || g.tag.includes(q);
+    return mf && ms;
+  });
+
+  document.getElementById("countBadge").textContent = filtered.length + " games";
+
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="no-results">no games found &#8212; try searching something else</div>';
+    return;
+  }
+
+  filtered.forEach((game, idx) => {
+    // In-feed ad after card 16
+    if (idx === 16) {
+      const ad = document.createElement("div");
+      ad.className = "ad-infeed";
+      ad.innerHTML = '<div class="ad-infeed-inner"><!-- INSERT ADSENSE IN-FEED HERE --><span>Ad Space &#8212; 728&#215;90</span></div>';
+      grid.appendChild(ad);
+    }
+
+    const card = document.createElement("div");
+    card.className = "game-card";
+
+    const isLocal = !!game.local;
+    const thumbHTML = (!isLocal && game.thumb)
+      ? `<img src="${game.thumb}" alt="${game.name}" loading="lazy" onerror="this.style.display='none'">`
+      : `<canvas width="200" height="112" id="thumb-${game.id}"></canvas>`;
+
+    card.innerHTML = `
+      <div class="game-thumb">
+        ${thumbHTML}
+        <div class="play-overlay"><div class="play-btn">&#9654;</div></div>
+      </div>
+      <div class="game-info">
+        <h3>${game.name}</h3>
+        <div class="game-meta">
+          <span class="tag">${game.tag}</span>
+          ${game.hot ? '<span class="tag badge-hot">&#128293; hot</span>' : ""}
+        </div>
+      </div>`;
+
+    card.addEventListener("click", () => openGame(game));
+    grid.appendChild(card);
+
+    if (isLocal) {
+      requestAnimationFrame(() => {
+        const cv = document.getElementById("thumb-" + game.id);
+        if (cv) drawLocalThumb(game.id, cv);
+      });
+    }
+  });
+}
+
+document.querySelectorAll(".filter-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeFilter = btn.dataset.filter;
+    renderGrid(activeFilter, document.getElementById("searchInput").value);
+  });
+});
+document.getElementById("searchInput").addEventListener("input", e => renderGrid(activeFilter, e.target.value));
+
+// ── PIZZA EDITION-STYLE IFRAME MODAL ─────────────────────────
+let activeIframe = null;
+let activeUrl = "";
+
+function openGame(game) {
+  const backdrop = document.getElementById("modalBackdrop");
+  const area = document.getElementById("modalGameArea");
+
+  document.getElementById("modalTitle").textContent = game.name;
+  document.getElementById("modalTag").textContent = game.local ? "local" : "live";
+  document.getElementById("modalHint").textContent = game.hint;
+  document.getElementById("modalSrc").textContent = game.local ? "self-hosted" : "external embed";
+
+  area.innerHTML = "";
+  backdrop.classList.add("open");
+  document.body.style.overflow = "hidden";
+
+  // Loading screen
+  const loading = document.createElement("div");
+  loading.className = "loading-screen";
+  loading.innerHTML = `<div class="spinner"></div><div class="loading-name">Loading ${game.name}&#8230;</div>`;
+  area.appendChild(loading);
+
+  // Iframe
+  const iframe = document.createElement("iframe");
+  activeUrl = game.local ? ("games/" + game.id + "/index.html") : game.url;
+  iframe.src = activeUrl;
+  iframe.allow = "fullscreen; autoplay; gamepad";
+  iframe.allowFullscreen = true;
+  iframe.style.cssText = "display:none;position:absolute;top:0;left:0;width:100%;height:100%;border:none;background:#000";
+  let loadedSuccessfully = false;
+
+  iframe.onload = () => {
+    loadedSuccessfully = true;
+    loading.remove();
+    iframe.style.display = "block";
+  };
+
+  // Some external games block iframe embeds.
+  // If that happens, automatically open the game in a new tab.
+  setTimeout(() => {
+    if (!loadedSuccessfully && game.url) {
+      loading.innerHTML = `
+        <div class="spinner"></div>
+        <div class="loading-name">
+          This game blocks embeds.<br>
+          Opening in a new tab...
+        </div>
+      `;
+      window.open(game.url, "_blank");
+    }
+  }, 3500);
+
+  area.appendChild(iframe);
+  activeIframe = iframe;
+
+  // Fullscreen (like Pizza Edition's fullscreen button)
+  document.getElementById("modalFullscreen").onclick = () => {
+    const el = iframe;
+    if (el.requestFullscreen) el.requestFullscreen();
+    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  };
+
+  // New tab (like Pizza Edition's external link)
+  document.getElementById("modalNewTab").onclick = () => {
+    window.open(activeUrl, "_blank", "noopener");
+  };
+}
+
+function closeModal() {
+  document.getElementById("modalBackdrop").classList.remove("open");
+  document.body.style.overflow = "";
+  if (activeIframe) { activeIframe.src = "about:blank"; activeIframe = null; }
+  document.getElementById("modalGameArea").innerHTML = "";
+}
+
+document.getElementById("modalClose").addEventListener("click", closeModal);
+document.getElementById("modalBackdrop").addEventListener("click", e => {
+  if (e.target === document.getElementById("modalBackdrop")) closeModal();
+});
+
+// Escape key closes modal
+window.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeModal();
+});
+
+// Boot
+renderGrid("all");
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Asteroids</title><style>*{margin:0;padding:0;box-sizing:border-box}body{background:#080810;display:flex;align-items:center;justify-content:center;height:100vh;overflow:hidden}</style></head><body><canvas id="c"></canvas><script>
+const c=document.getElementById("c"),ctx=c.getContext("2d");
+c.width=Math.min(window.innerWidth,820);c.height=Math.min(window.innerHeight,620);
+const W=c.width,H=c.height;
+let ship,rocks,bullets,score,lives,alive,inv,raf,ks={},lastShot=0,stars=[],particles=[];
+for(let i=0;i<90;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.2,b:.15+Math.random()*.7});
+function mkRock(x,y,r){const pts=[];for(let i=0;i<10;i++){const a=i*Math.PI*2/10,rv=r+(Math.random()-.5)*r*.4;pts.push({x:Math.cos(a)*rv,y:Math.sin(a)*rv});}return{x,y,vx:(Math.random()-.5)*2.5,vy:(Math.random()-.5)*2.5,r,pts,rot:0,rv:(Math.random()-.5)*.025};}
+function spawnRocks(n){for(let i=0;i<n;i++){let x,y;do{x=Math.random()*W;y=Math.random()*H;}while(Math.hypot(x-ship.x,y-ship.y)<160);rocks.push(mkRock(x,y,36+Math.random()*18));}}
+function init(){ship={x:W/2,y:H/2,a:0,vx:0,vy:0,alive:true};rocks=[];bullets=[];particles=[];score=0;lives=3;alive=true;inv=0;spawnRocks(4);if(raf)cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
+function draw(ts){
+  ctx.fillStyle="#080810";ctx.fillRect(0,0,W,H);
+  stars.forEach(s=>{ctx.fillStyle=`rgba(255,255,255,${s.b})`;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();});
+  particles.forEach(p=>{const a=p.life/p.maxLife;ctx.fillStyle=`rgba(124,106,247,${a})`;ctx.beginPath();ctx.arc(p.x,p.y,p.r*a,0,Math.PI*2);ctx.fill();});
+  rocks.forEach(r=>{ctx.save();ctx.translate(r.x,r.y);ctx.rotate(r.rot);ctx.strokeStyle="#6366f1";ctx.lineWidth=1.5;ctx.shadowColor="#7c6af7";ctx.shadowBlur=6;ctx.beginPath();r.pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.stroke();ctx.shadowBlur=0;ctx.restore();});
+  if(ship.alive&&(inv<=0||Math.floor(ts/80)%2===0)){ctx.save();ctx.translate(ship.x,ship.y);ctx.rotate(ship.a);ctx.strokeStyle="#7c6af7";ctx.lineWidth=2;ctx.shadowColor="#7c6af7";ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(14,17);ctx.lineTo(0,10);ctx.lineTo(-14,17);ctx.closePath();ctx.stroke();ctx.shadowBlur=0;if(ks["ArrowUp"]){ctx.strokeStyle="#f97316";ctx.shadowColor="#f97316";ctx.shadowBlur=8;ctx.beginPath();ctx.moveTo(-7,13);ctx.lineTo(0,30);ctx.lineTo(7,13);ctx.stroke();ctx.shadowBlur=0;}ctx.restore();}
+  ctx.fillStyle="#a855f7";ctx.shadowColor="#a855f7";ctx.shadowBlur=8;bullets.forEach(b=>{ctx.beginPath();ctx.arc(b.x,b.y,3,0,Math.PI*2);ctx.fill();});ctx.shadowBlur=0;
+  ctx.fillStyle="#6b6b88";ctx.font="13px monospace";ctx.fillText("Score: "+score,10,22);
+  for(let i=0;i<lives;i++){ctx.save();ctx.translate(10+i*22,42);ctx.strokeStyle="#7c6af7";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(5,6);ctx.lineTo(0,3);ctx.lineTo(-5,6);ctx.closePath();ctx.stroke();ctx.restore();}
+}
+function loop(ts){
+  if(!alive){ctx.fillStyle="rgba(8,8,16,.88)";ctx.fillRect(0,0,W,H);ctx.fillStyle="#f0f0f8";ctx.font="bold 26px monospace";ctx.textAlign="center";ctx.fillText("GAME OVER — "+score+" pts",W/2,H/2-14);ctx.font="13px monospace";ctx.fillStyle="#6b6b88";ctx.fillText("Click to restart",W/2,H/2+22);ctx.textAlign="left";return;}
+  raf=requestAnimationFrame(loop);
+  if(ship.alive){if(ks["ArrowLeft"])ship.a-=.06;if(ks["ArrowRight"])ship.a+=.06;if(ks["ArrowUp"]){ship.vx+=Math.sin(ship.a)*.28;ship.vy-=Math.cos(ship.a)*.28;}if(ks[" "]&&ts-lastShot>230){lastShot=ts;bullets.push({x:ship.x+Math.sin(ship.a)*24,y:ship.y-Math.cos(ship.a)*24,vx:Math.sin(ship.a)*10,vy:-Math.cos(ship.a)*10,life:60});ks[" "]=false;}ship.vx*=.98;ship.vy*=.98;ship.x=(ship.x+ship.vx+W)%W;ship.y=(ship.y+ship.vy+H)%H;}
+  rocks.forEach(r=>{r.x=(r.x+r.vx+W)%W;r.y=(r.y+r.vy+H)%H;r.rot+=r.rv;});
+  bullets=bullets.filter(b=>{b.x+=b.vx;b.y+=b.vy;b.life--;return b.life>0;});
+  particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life--;p.r*=.95;});particles=particles.filter(p=>p.life>0);
+  const next=[];rocks.forEach(r=>{let hit=false;bullets=bullets.filter(b=>{if(Math.hypot(b.x-r.x,b.y-r.y)<r.r){hit=true;return false;}return true;});if(hit){score+=10;for(let i=0;i<8;i++)particles.push({x:r.x,y:r.y,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*4,life:25,maxLife:25,r:3});if(r.r>18){next.push(mkRock(r.x,r.y,r.r*.55));next.push(mkRock(r.x,r.y,r.r*.55));}}else next.push(r);});rocks=next;
+  if(rocks.length===0)spawnRocks(4);
+  if(ship.alive&&inv<=0){rocks.forEach(r=>{if(Math.hypot(ship.x-r.x,ship.y-r.y)<r.r+10){lives--;if(lives<=0){ship.alive=false;alive=false;}else{ship.x=W/2;ship.y=H/2;ship.vx=0;ship.vy=0;inv=160;}}});}
+  if(inv>0)inv--;
+  draw(ts);
+}
+window.addEventListener("keydown",e=>{ks[e.key]=true;if([" ","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key))e.preventDefault();});window.addEventListener("keyup",e=>{ks[e.key]=false;});
+c.addEventListener("click",()=>{if(!alive)init();});
+init();
+</script></body></html>

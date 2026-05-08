@@ -1,0 +1,14 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Snake</title><style>*{margin:0;padding:0;box-sizing:border-box}body{background:#0f0f13;display:flex;align-items:center;justify-content:center;height:100vh;overflow:hidden}</style></head><body><canvas id="c"></canvas><script>
+const c=document.getElementById("c"),ctx=c.getContext("2d"),SZ=22;
+function rs(){c.width=Math.floor(window.innerWidth/SZ)*SZ;c.height=Math.floor(window.innerHeight/SZ)*SZ;}
+rs();window.addEventListener("resize",()=>{rs();init();});
+let W,H,body,dir,ndir,food,score,alive,raf,last=0;
+function nf(){let f;do{f={x:Math.floor(Math.random()*W),y:Math.floor(Math.random()*H)};}while(body.some(s=>s.x===f.x&&s.y===f.y));return f;}
+function init(){W=Math.floor(c.width/SZ);H=Math.floor(c.height/SZ);body=[{x:Math.floor(W/2),y:Math.floor(H/2)}];dir={x:1,y:0};ndir={x:1,y:0};food=nf();score=0;alive=true;if(raf)cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
+function draw(){ctx.fillStyle="#0f0f13";ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle="#f97316";ctx.shadowColor="#f97316";ctx.shadowBlur=10;ctx.beginPath();ctx.arc((food.x+.5)*SZ,(food.y+.5)*SZ,SZ*.36,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;body.forEach((s,i)=>{const a=Math.max(.12,1-i/body.length*.7);ctx.fillStyle=i===0?"#7c6af7":`rgba(124,106,247,${a})`;ctx.beginPath();ctx.roundRect(s.x*SZ+1,s.y*SZ+1,SZ-2,SZ-2,5);ctx.fill();});ctx.fillStyle="#6b6b88";ctx.font="13px monospace";ctx.fillText("Score: "+score,10,22);}
+function loop(ts){if(!alive)return;raf=requestAnimationFrame(loop);if(ts-last<110)return;last=ts;dir={...ndir};const h={x:body[0].x+dir.x,y:body[0].y+dir.y};if(h.x<0||h.x>=W||h.y<0||h.y>=H||body.some(s=>s.x===h.x&&s.y===h.y)){alive=false;ctx.fillStyle="rgba(15,15,19,.9)";ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle="#f0f0f8";ctx.font="bold 26px sans-serif";ctx.textAlign="center";ctx.fillText("Game Over — "+score+" pts",c.width/2,c.height/2-10);ctx.font="14px sans-serif";ctx.fillStyle="#6b6b88";ctx.fillText("Click or tap to restart",c.width/2,c.height/2+22);ctx.textAlign="left";return;}body.unshift(h);if(h.x===food.x&&h.y===food.y){score++;food=nf();}else body.pop();draw();}
+window.addEventListener("keydown",e=>{const m={ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1},ArrowLeft:{x:-1,y:0},ArrowRight:{x:1,y:0}};if(m[e.key]&&(m[e.key].x!=-dir.x||m[e.key].y!=-dir.y)){ndir=m[e.key];e.preventDefault();}});
+c.addEventListener("click",()=>{if(!alive)init();});
+let tx,ty;c.addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});c.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(!alive){init();return;}if(Math.abs(dx)>Math.abs(dy))ndir=dx>0?{x:1,y:0}:{x:-1,y:0};else ndir=dy>0?{x:0,y:1}:{x:0,y:-1};},{passive:true});
+init();
+</script></body></html>
